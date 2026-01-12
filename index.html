@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Simple Messenger</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #e5ddd5; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+        #chat-window { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; }
+        .message { background: white; padding: 10px; border-radius: 10px; margin-bottom: 10px; max-width: 70%; word-wrap: break-word; }
+        .my-message { align-self: flex-end; background: #dcf8c6; }
+        #input-area { background: #f0f0f0; padding: 10px; display: flex; }
+        input { flex: 1; padding: 10px; border: none; border-radius: 20px; outline: none; }
+        button { background: #075e54; color: white; border: none; padding: 10px 20px; margin-left: 10px; border-radius: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2 style="text-align: center; background: #075e54; color: white; margin: 0; padding: 15px;">Gemini Chat</h2>
+
+    <div id="chat-window"></div>
+
+    <div id="input-area">
+        <input type="text" id="msgInput" placeholder="Type a message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // आपकी फोटो से लिया गया डेटा
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyFFu0gSK1Xauv0ZG0Qa1YWBxL3_ULD8o",
+            projectId: "you-and-me-112da",
+            storageBucket: "you-and-me-112da.firebasestorage.app",
+            // यहाँ अपना Realtime Database URL डालें (जो Firebase Console में ऊपर दिखता है)
+            databaseURL: "https://you-and-me-112da-default-rtdb.firebaseio.com/" 
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const chatRef = ref(db, "messages");
+
+        window.sendMessage = () => {
+            const text = document.getElementById("msgInput").value;
+            if (text.trim() !== "") {
+                push(chatRef, { text: text, user: "User1", time: Date.now() });
+                document.getElementById("msgInput").value = "";
+            }
+        };
+
+        onChildAdded(chatRef, (snapshot) => {
+            const data = snapshot.val();
+            const msgDiv = document.createElement("div");
+            msgDiv.classList.add("message");
+            if (data.user === "User1") msgDiv.classList.add("my-message");
+            msgDiv.innerText = data.text;
+            const chatWin = document.getElementById("chat-window");
+            chatWin.appendChild(msgDiv);
+            chatWin.scrollTop = chatWin.scrollHeight; // ऑटो स्क्रोल नीचे के लिए
+        });
+    </script>
+</body>
+</html>
